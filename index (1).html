@@ -1,0 +1,439 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Absensi kelas XI TP 2</title>
+<meta name="claude:search" content="Halaman absensi kelas XI TP 2 untuk 36 siswa. Setiap nama punya tombol Hadir, Sakit, Izin, dan Alpa yang disentuh untuk mencatat kehadiran pada tanggal yang dipilih, lengkap dengan rekap per siswa dan per tanggal, unduh CSV untuk Excel, dan pencarian nama. Mirip daftar hadir atau presensi di ponsel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky header with date and tally, then one row per student with a three-way touch control. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --fg:#13201e; --muted:#5a6b68; --line:#dae3e1; --accent:#0f6b63;
+  --h:#1c8048; --h-on:#ffffff; --h-bg:#e0f3e7;
+  --i:#98600a; --i-on:#ffffff; --i-bg:#fbefd2;
+  --a:#b3261e; --a-on:#ffffff; --a-bg:#fadedb;
+  --s:#2a5fb0; --s-on:#ffffff; --s-bg:#dfe9f8;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1716; --surface:#172220; --fg:#e8f0ee; --muted:#9db0ac; --line:#2a3a37; --accent:#4cc3b6;
+  --h:#3fb26f; --h-on:#05200f; --h-bg:#16301f;
+  --i:#e2a43a; --i-on:#2a1a00; --i-bg:#35290f;
+  --a:#ef6d62; --a-on:#2c0805; --a-bg:#3a1a18;
+  --s:#6aa0ee; --s-on:#071a36; --s-bg:#16263f;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1716; --surface:#172220; --fg:#e8f0ee; --muted:#9db0ac; --line:#2a3a37; --accent:#4cc3b6;
+  --h:#3fb26f; --h-on:#05200f; --h-bg:#16301f;
+  --i:#e2a43a; --i-on:#2a1a00; --i-bg:#35290f;
+  --a:#ef6d62; --a-on:#2c0805; --a-bg:#3a1a18;
+  --s:#6aa0ee; --s-on:#071a36; --s-bg:#16263f;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:12px 10px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-family:var(--font-display);font-weight:700;font-size:1.35rem;line-height:1.15;text-wrap:balance}
+#dateLabel{display:block;margin-top:2px;color:var(--muted);font-size:.85rem}
+.datebox{display:flex;flex-direction:column;gap:2px;font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+input[type=date],input[type=search]{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;text-transform:none;letter-spacing:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.tally{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0;padding:0;list-style:none}
+.tally li{display:flex;flex-direction:column;gap:0;min-width:0}
+.tally .lb{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.H{background:var(--h)}.dot.I{background:var(--i)}.dot.A{background:var(--a)}.dot.S{background:var(--s)}
+.tally .n{font-family:var(--font-display);font-weight:700;font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+
+main .wrap{padding-block:14px 40px;display:flex;flex-direction:column;gap:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input[type=search]{flex:1 1 200px;min-width:0}
+.btn{font:inherit;font-weight:500;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.warn{border-color:var(--a);color:var(--a)}
+#sync{font-size:.8rem;color:var(--muted)}
+#hint{margin:0;font-size:.85rem;color:var(--muted)}
+
+#list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.row:last-child{border-bottom:0}
+.row[data-s=H]{background:var(--h-bg)}.row[data-s=I]{background:var(--i-bg)}.row[data-s=S]{background:var(--s-bg)}.row[data-s=A]{background:var(--a-bg)}
+.who{flex:1 1 220px;min-width:0;display:flex;gap:10px;align-items:baseline;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:40px;align-self:stretch;align-items:center}
+.no{flex:none;width:1.8em;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.seg{flex:1 1 300px;max-width:400px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{font:inherit;font-weight:600;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;touch-action:manipulation}
+.seg button:hover{color:var(--fg);border-color:var(--muted)}
+.seg button[data-v=H][aria-pressed=true]{background:var(--h);border-color:var(--h);color:var(--h-on)}
+.seg button[data-v=I][aria-pressed=true]{background:var(--i);border-color:var(--i);color:var(--i-on)}
+.seg button[data-v=A][aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--a-on)}
+.seg button[data-v=S][aria-pressed=true]{background:var(--s);border-color:var(--s);color:var(--s-on)}
+#empty{padding:20px;text-align:center;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.tab{font:inherit;font-weight:600;min-height:40px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
+#pRekap,#pAbsen{display:flex;flex-direction:column;gap:12px}
+#pRekap h2{margin:0;font-family:var(--font-display);font-size:1.05rem}
+.rkhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+#rkInfo,#rkMsg{font-size:.85rem;color:var(--muted)}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.72rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+tbody tr:last-child td{border-bottom:0}
+th.l,td.l{text-align:left}
+.st{position:sticky;left:0;background:var(--surface);white-space:normal;min-width:150px}
+.link{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer;text-align:left;text-decoration:underline}
+.absent{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.absent h2{margin:0;font-family:var(--font-display);font-size:1.05rem}
+#abCount{font-size:.85rem;color:var(--muted)}
+#abEmpty{margin:0;color:var(--muted)}
+#abCopy{align-self:flex-start}
+.ab{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ab li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ab li:last-child{border-bottom:0}
+.ab .no{flex:none;width:1.8em;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.ab .nm2{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.ab .code{flex:none;width:2.2em;text-align:center;font-weight:700;border-radius:6px;padding:2px 0}
+.code[data-v=S]{background:var(--s);color:var(--s-on)}
+.code[data-v=I]{background:var(--i);color:var(--i-on)}
+.code[data-v=A]{background:var(--a);color:var(--a-on)}
+#picBox{margin:0;display:flex;flex-direction:column;gap:8px}
+#pic{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+#picBox figcaption{font-size:.85rem;color:var(--muted)}
+#picSave{align-self:flex-start}
+@media (prefers-reduced-motion:no-preference){.seg button,.row{transition:background-color .12s,border-color .12s,color .12s}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Absensi kelas XI TP 2</h1>
+        <span id="dateLabel"></span>
+      </div>
+      <label class="datebox" for="date">Tanggal
+        <input type="date" id="date">
+      </label>
+    </div>
+    <ul class="tally" aria-label="Rekap kehadiran">
+      <li><span class="lb"><i class="dot H"></i>Hadir</span><span class="n" id="cH">0</span></li>
+      <li><span class="lb"><i class="dot S"></i>Sakit</span><span class="n" id="cS">0</span></li>
+      <li><span class="lb"><i class="dot I"></i>Izin</span><span class="n" id="cI">0</span></li>
+      <li><span class="lb"><i class="dot A"></i>Alpa</span><span class="n" id="cA">0</span></li>
+      <li><span class="lb"><i class="dot"></i>Belum</span><span class="n" id="cB">0</span></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Tampilan">
+      <button type="button" class="tab" role="tab" data-tab="absen" aria-selected="true">Absen</button>
+      <button type="button" class="tab" role="tab" data-tab="rekap" aria-selected="false">Rekap</button>
+    </div>
+    <section id="pAbsen">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Cari nama" aria-label="Cari nama">
+      <button type="button" class="btn" id="allH">Semua hadir</button>
+      <button type="button" class="btn" id="clear">Kosongkan</button>
+    </div>
+    <p id="hint">Sentuh nama untuk berganti cepat: Hadir, Sakit, Izin, Alpa, kosong. Atau sentuh tombolnya langsung.</p>
+    <span id="sync" aria-live="polite"></span>
+    <ul id="list"></ul>
+    <div id="empty" hidden>Tidak ada nama yang cocok.</div>
+    <div class="absent">
+      <div class="rkhead"><h2>Yang tidak sekolah</h2><span id="abCount"></span></div>
+      <ul id="abList" class="ab" hidden></ul>
+      <p id="abEmpty">Belum ada yang tidak sekolah.</p>
+      <div class="tools">
+        <button type="button" class="btn" id="abCopy" hidden>Salin daftar</button>
+        <button type="button" class="btn" id="abImg">Cetak jadi gambar</button>
+      </div>
+      <figure id="picBox" hidden>
+        <img id="pic" alt="Gambar absensi kelas">
+        <figcaption>Tekan lama gambar untuk menyimpan atau membagikan.</figcaption>
+        <button type="button" class="btn" id="picSave" hidden>Unduh PNG</button>
+      </figure>
+    </div>
+    </section>
+    <section id="pRekap" hidden>
+      <div class="rkhead"><h2>Rekap kehadiran</h2><span id="rkInfo"></span></div>
+      <div class="tools"><button type="button" class="btn" id="csv" hidden>Unduh untuk Excel (CSV)</button><span id="rkMsg" aria-live="polite"></span></div>
+      <input type="search" id="q2" placeholder="Cari nama di rekap" aria-label="Cari nama di rekap">
+      <div class="tw"><table>
+        <thead><tr><th class="l st">Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>% Hadir</th></tr></thead>
+        <tbody id="rkStu"></tbody>
+      </table></div>
+      <h2>Per tanggal</h2>
+      <div class="tw"><table>
+        <thead><tr><th class="l">Tanggal</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Belum</th></tr></thead>
+        <tbody id="rkDay"></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  var NAMES=["ADHITA FHRASSETYA BASUKI","AHMAD MAULANA","AHMAD SANUSI","ARDIANSYAH FERMANA","AURA SAFITRI","CHYESA RAMADHAN","DIMAS SATRIO","EGI MAULANA SUPRIATNA","EZZAR RAHADIAN","FAJRI DEDE","FERNANDO KIDO TOGATOROP","FIANA NUR FADILAH","GALIH GINANJAR","HERY REPKY ADITYA","JAENAR MOHASAN ZAKI","KARUNIA RAMADANI","M. FARID NICO FIRDAUS","MANSUR SETIAWAN","MOHAMMAD DEDE ALFAREZY","MUHAMAD FAJRI ILHAM","MUHAMAD HILDAN JAELANI","MUHAMAD MARDIANSYAH","MUHAMAD RAFLI","MUHAMAD RIZKY","MUHAMMAD FAHRI HOERUDIN","MUHAMMAD RAFI","MULYANA LATIF","NUNU JUNAEDI","RAHMADAN RIFAI","REYNALDI SETYA HANKA","RIFAL MAULANA","SAHRUL MUZAKY","SANTI SUSANTI","SUHANA HIDAYATULOH","WANDA HAMIDAH","WARKA WIJAYA"];
+  var LABEL={H:"Hadir",S:"Sakit",I:"Izin",A:"Alpa"};
+  var $=function(s){return document.querySelector(s)};
+  var list=$("#list"),dateIn=$("#date"),dateLabel=$("#dateLabel"),qIn=$("#q"),syncEl=$("#sync"),emptyEl=$("#empty");
+  var db=null,unsub=null,busy=false,pending=null,status={},date=iso(new Date()),clearTimer=null;
+
+  function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function pretty(s){var p=s.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(p[0],p[1]-1,p[2]))}
+  function setSync(t){syncEl.textContent=t}
+
+  // build rows once
+  var rows=NAMES.map(function(name,i){
+    var li=document.createElement("li");li.className="row";li.dataset.i=i+1;
+    var who=document.createElement("div");who.className="who";
+    var no=document.createElement("span");no.className="no";no.textContent=i+1;
+    var nm=document.createElement("span");nm.className="nm";nm.textContent=name;
+    who.append(no,nm);
+    var seg=document.createElement("div");seg.className="seg";seg.setAttribute("role","group");seg.setAttribute("aria-label","Kehadiran "+name);
+    ["H","S","I","A"].forEach(function(v){
+      var b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=LABEL[v];b.setAttribute("aria-pressed","false");seg.appendChild(b);
+    });
+    li.append(who,seg);list.appendChild(li);return li;
+  });
+
+  function paintAbsent(){
+    var ab=$("#abList");ab.replaceChildren();var n=0;
+    NAMES.forEach(function(name,i){
+      var s=status[i+1];if(!s||s==="H")return;n++;
+      var li=document.createElement("li"),no=document.createElement("span"),nm=document.createElement("span"),cd=document.createElement("span");
+      no.className="no";no.textContent=n;nm.className="nm2";nm.textContent=name;
+      cd.className="code";cd.dataset.v=s;cd.textContent=s;cd.title=LABEL[s];
+      li.append(no,nm,cd);ab.appendChild(li);
+    });
+    $("#abCount").textContent=n?n+" siswa":"";
+    $("#abEmpty").hidden=n>0;ab.hidden=n===0;$("#abCopy").hidden=n===0;
+  }
+  function paint(){
+    var c={H:0,S:0,I:0,A:0};
+    rows.forEach(function(li,i){
+      var s=status[i+1]||"";li.dataset.s=s;if(s)c[s]++;
+      li.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===s))});
+    });
+    $("#cH").textContent=c.H;$("#cS").textContent=c.S;$("#cI").textContent=c.I;$("#cA").textContent=c.A;
+    $("#cB").textContent=NAMES.length-c.H-c.S-c.I-c.A;
+    paintAbsent();
+  }
+  function filter(){
+    var t=qIn.value.trim().toLowerCase(),n=0;
+    rows.forEach(function(li,i){var ok=!t||NAMES[i].toLowerCase().indexOf(t)>-1;li.hidden=!ok;if(ok)n++});
+    emptyEl.hidden=n>0;
+  }
+
+  // storage
+  function lsKey(d){return "absensi:"+d}
+  function lsRead(d){try{var v=localStorage.getItem(lsKey(d));return v?JSON.parse(v):{}}catch(e){return {}}}
+  function lsWrite(d,s){try{localStorage.setItem(lsKey(d),JSON.stringify(s))}catch(e){}}
+
+  async function flush(){
+    if(busy)return;busy=true;
+    while(pending){
+      var job=pending;pending=null;setSync("Menyimpan…");
+      try{await db.doc("absensi/"+job.date).set({date:job.date,status:job.status});setSync("Tersimpan otomatis")}
+      catch(e){setSync(e&&e.code==="invalid_argument"?"Akun ini tidak bisa menyimpan bersama. Data tersimpan di perangkat ini saja.":"Gagal menyimpan ke server. Data tetap tersimpan di perangkat ini.")}
+    }
+    busy=false;
+  }
+  function save(){
+    var copy=Object.assign({},status);lsWrite(date,copy);
+    if(db){pending={date:date,status:copy};flush()}else setSync("Tersimpan di perangkat ini saja. Buka lewat akun Claude agar tersimpan bersama.");
+  }
+
+  function load(){
+    if(unsub){unsub();unsub=null}
+    status=lsRead(date);paint();
+    dateLabel.textContent=pretty(date);dateIn.value=date;
+    if(!db){setSync("Tersimpan di perangkat ini saja. Buka lewat akun Claude agar tersimpan bersama.");return}
+    setSync("Memuat…");
+    var d=date;
+    try{
+      unsub=db.doc("absensi/"+d).onSnapshot(function(snap){
+        if(d!==date||busy||pending)return;
+        if(snap.exists){var s=snap.data().status;status=Object.assign({},s||{})}
+        else status=lsRead(d);
+        paint();setSync("Tersimpan otomatis");
+      },function(){db=null;setSync("Tersimpan di perangkat ini saja. Buka lewat akun Claude agar tersimpan bersama.")});
+    }catch(e){db=null;setSync("Tersimpan di perangkat ini saja. Buka lewat akun Claude agar tersimpan bersama.")}
+  }
+
+  // events
+  list.addEventListener("click",function(e){
+    var li=e.target.closest(".row");if(!li)return;
+    var b=e.target.closest("button[data-v]"),k=li.dataset.i,v;
+    if(b)v=b.dataset.v;
+    else if(e.target.closest(".who")){var o=["H","S","I","A",""];v=o[(o.indexOf(status[k]||"")+1)%o.length]}
+    else return;
+    if(!v||status[k]===v)delete status[k];else status[k]=v;
+    paint();save();
+  });
+  dateIn.addEventListener("change",function(){if(dateIn.value){date=dateIn.value;load()}});
+  qIn.addEventListener("input",filter);
+  $("#allH").addEventListener("click",function(){
+    NAMES.forEach(function(_,i){if(!status[i+1])status[i+1]="H"});paint();save();
+  });
+  $("#abCopy").addEventListener("click",function(){
+    var lines=[];
+    NAMES.forEach(function(name,i){var s=status[i+1];if(s&&s!=="H")lines.push(name+" "+s)});
+    var txt="Yang tidak sekolah ("+pretty(date)+")\n"+lines.join("\n");
+    var b=$("#abCopy");
+    function done(m){b.textContent=m;setTimeout(function(){b.textContent="Salin daftar"},1800)}
+    function fallback(){
+      var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();var ok=false;
+      try{ok=document.execCommand("copy")}catch(e){}
+      ta.remove();done(ok?"Tersalin":"Tidak bisa menyalin");
+    }
+    try{navigator.clipboard.writeText(txt).then(function(){done("Tersalin")},fallback)}catch(e){fallback()}
+  });
+  var picBlob=null;
+  function rr(g,x,y,w,h,rad){g.beginPath();g.moveTo(x+rad,y);g.arcTo(x+w,y,x+w,y+h,rad);g.arcTo(x+w,y+h,x,y+h,rad);g.arcTo(x,y+h,x,y,rad);g.arcTo(x,y,x+w,y,rad);g.closePath()}
+  function drawReport(){
+    var W=1080,P=56,RH=56,N=NAMES.length,H=504+N*RH;
+    var c={H:0,S:0,I:0,A:0};
+    Object.keys(status).forEach(function(k){if(c[status[k]]!==undefined)c[status[k]]++});
+    var belum=N-c.H-c.S-c.I-c.A;
+    var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    var g=cv.getContext("2d");
+    var F="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    var COL={H:"#1c8048",S:"#2a5fb0",I:"#98600a",A:"#b3261e"};
+    g.fillStyle="#ffffff";g.fillRect(0,0,W,H);
+    g.textAlign="left";g.textBaseline="alphabetic";
+    g.fillStyle="#13201e";g.font="700 52px "+F;g.fillText("Absensi kelas XI TP 2",P,P+44);
+    g.fillStyle="#5a6b68";g.font="400 30px "+F;g.fillText(pretty(date),P,P+94);
+    var items=[["H",c.H,COL.H],["S",c.S,COL.S],["I",c.I,COL.I],["A",c.A,COL.A],["B",belum,"#5a6b68"]];
+    var bw=(W-2*P-64)/5,top=186;
+    items.forEach(function(it,j){
+      var x=P+j*(bw+16);
+      rr(g,x,top,bw,120,14);g.fillStyle="#f3f6f5";g.fill();g.strokeStyle="#dae3e1";g.lineWidth=2;g.stroke();
+      g.fillStyle=it[2];g.font="700 54px "+F;g.fillText(String(it[1]),x+18,top+64);
+      g.fillStyle="#5a6b68";g.font="500 24px "+F;g.fillText(it[0]==="B"?"Belum":LABEL[it[0]],x+18,top+100);
+    });
+    g.fillStyle="#13201e";g.font="700 38px "+F;g.fillText("Daftar kehadiran",P,374);
+    var y0=398;
+    NAMES.forEach(function(name,i){
+      var y=y0+i*RH,s=status[i+1];
+      g.fillStyle="#5a6b68";g.font="400 24px "+F;g.fillText(String(i+1),P,y+38);
+      var size=30,maxW=W-2*P-60-72-24;
+      g.font="600 "+size+"px "+F;
+      while(g.measureText(name).width>maxW&&size>20){size-=2;g.font="600 "+size+"px "+F}
+      g.fillStyle="#13201e";g.fillText(name,P+60,y+38);
+      rr(g,W-P-56,y+6,56,44,10);
+      if(s){g.fillStyle=COL[s];g.fill();g.fillStyle="#ffffff"}
+      else{g.strokeStyle="#c3cecc";g.lineWidth=2;g.stroke();g.fillStyle="#9aa8a5"}
+      g.font="700 28px "+F;g.textAlign="center";g.fillText(s||"-",W-P-28,y+38);g.textAlign="left";
+      g.strokeStyle="#dae3e1";g.lineWidth=2;g.beginPath();g.moveTo(P,y+RH);g.lineTo(W-P,y+RH);g.stroke();
+    });
+    g.fillStyle="#5a6b68";g.font="400 24px "+F;
+    g.fillText("H = Hadir    S = Sakit    I = Izin    A = Alpa    - = Belum diisi",P,y0+N*RH+50);
+    return cv;
+  }
+  $("#abImg").addEventListener("click",function(){
+    var cv=drawReport();
+    $("#pic").src=cv.toDataURL("image/png");
+    $("#picBox").hidden=false;
+    picBlob=null;cv.toBlob(function(b){picBlob=b},"image/png");
+    $("#picBox").scrollIntoView({block:"nearest"});
+  });
+  $("#picSave").addEventListener("click",function(){
+    if(!dl||!picBlob)return;
+    dl.save({filename:"absensi-"+date+".png",data:picBlob}).catch(function(e){
+      if(!e||e.code!=="declined")setSync("Gambar tidak bisa diunduh di sini. Tekan lama gambar untuk menyimpan.");
+    });
+  });
+  var clr=$("#clear");
+  clr.addEventListener("click",function(){
+    if(!clr.classList.contains("warn")){
+      clr.classList.add("warn");clr.textContent="Yakin kosongkan?";
+      clearTimer=setTimeout(function(){clr.classList.remove("warn");clr.textContent="Kosongkan"},3000);return;
+    }
+    clearTimeout(clearTimer);clr.classList.remove("warn");clr.textContent="Kosongkan";
+    status={};paint();save();
+  });
+
+  var dbDays={},dl=null,tabs=document.querySelectorAll(".tab");
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function lsAll(){var out={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("absensi:")===0){var v=JSON.parse(localStorage.getItem(k));if(v)out[k.slice(8)]=v}}}catch(e){}return out}
+  function recap(){
+    var m=lsAll();Object.keys(dbDays).forEach(function(d){m[d]=dbDays[d]});
+    var ds=Object.keys(m).filter(function(d){return Object.keys(m[d]).length}).sort();
+    return {m:m,ds:ds};
+  }
+  function counts(i,rc){var c={H:0,S:0,I:0,A:0};rc.ds.forEach(function(d){var s=rc.m[d][i+1];if(s&&c[s]!==undefined)c[s]++});return c}
+  function shortDate(s){var p=s.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date(p[0],p[1]-1,p[2]))}
+  function renderRekap(){
+    var rc=recap(),n=rc.ds.length;
+    $("#rkInfo").textContent=n?n+" hari tercatat":"Belum ada absen tersimpan";
+    var sb=$("#rkStu"),t2=$("#q2").value.trim().toLowerCase();sb.replaceChildren();
+    NAMES.forEach(function(name,i){
+      var c=counts(i,rc),tr=el("tr");
+      tr.append(el("td","l st",name),el("td","",c.H),el("td","",c.S),el("td","",c.I),el("td","",c.A),el("td","",n?Math.round(c.H/n*100)+"%":"-"));
+      tr.hidden=!!t2&&name.toLowerCase().indexOf(t2)<0;sb.appendChild(tr);
+    });
+    var dayBody=$("#rkDay");dayBody.replaceChildren();
+    rc.ds.slice().reverse().forEach(function(d){
+      var c={H:0,S:0,I:0,A:0},k=0;
+      Object.keys(rc.m[d]).forEach(function(x){var s=rc.m[d][x];if(c[s]!==undefined){c[s]++;k++}});
+      var tr=el("tr"),td=el("td","l"),b=el("button","link",shortDate(d));b.type="button";b.dataset.d=d;td.appendChild(b);
+      tr.append(td,el("td","",c.H),el("td","",c.S),el("td","",c.I),el("td","",c.A),el("td","",NAMES.length-k));
+      dayBody.appendChild(tr);
+    });
+    $("#csv").disabled=!n;
+  }
+  function showTab(tb){
+    var rk=tb==="rekap";
+    $("#pAbsen").hidden=rk;$("#pRekap").hidden=!rk;document.querySelector(".tally").hidden=rk;
+    tabs.forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===tb))});
+    if(rk)renderRekap();
+  }
+  $("#q2").addEventListener("input",renderRekap);
+  tabs.forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab)})});
+  $("#rkDay").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-d]");if(!b)return;
+    date=b.dataset.d;showTab("absen");load();filter();window.scrollTo(0,0);
+  });
+  $("#csv").addEventListener("click",function(){
+    var rc=recap();if(!rc.ds.length||!dl)return;
+    var q=function(v){return '"'+String(v).replace(/"/g,'""')+'"'};
+    var head=["No","Nama","Hadir","Sakit","Izin","Alpa","Persen Hadir"].concat(rc.ds);
+    var lines=[head.map(q).join(",")];
+    NAMES.forEach(function(name,i){
+      var c=counts(i,rc),row=[i+1,name,c.H,c.S,c.I,c.A,Math.round(c.H/rc.ds.length*100)+"%"];
+      rc.ds.forEach(function(d){row.push(LABEL[rc.m[d][i+1]]||"")});
+      lines.push(row.map(q).join(","));
+    });
+    $("#rkMsg").textContent="";
+    dl.save({filename:"absensi-kelas-xi-tp-2.csv",data:"\ufeff"+lines.join("\r\n")})
+      .then(function(){$("#rkMsg").textContent="File disimpan."})
+      .catch(function(e){if(!e||e.code!=="declined")$("#rkMsg").textContent="File tidak bisa diunduh di sini."});
+  });
+
+  load();filter();
+  if(window.claude&&window.claude.use){
+    window.claude.use("db").then(function(x){
+      if(!x)return;
+      db=x;load();
+      try{x.collection("absensi").onSnapshot(function(snap){
+        dbDays={};
+        snap.docs.forEach(function(d){var v=d.data();dbDays[d.id]=Object.assign({},(v&&v.status)||{})});
+        if(!$("#pRekap").hidden)renderRekap();
+      },function(){})}catch(e){}
+    }).catch(function(){});
+    window.claude.use("downloads").then(function(x){if(x){dl=x;$("#csv").hidden=false;$("#picSave").hidden=false}}).catch(function(){});
+  }
+})();
+</script>
+
+</body></html>
